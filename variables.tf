@@ -64,21 +64,3 @@ variable "recipe_service_lambda_name" {
   default     = ""
 }
 
-variable "recipe_generation_service_state_key" {
-  description = "Terraform state key for recipe generation service (e.g., chefgpt-recipe-generation-service/terraform.tfstate). Leave empty to use direct Lambda ARN variables instead."
-  type        = string
-  default     = ""
-}
-
-variable "recipe_generation_service_lambda_invoke_arn" {
-  description = "Recipe Generation Service Lambda invoke ARN (required if recipe_generation_service_state_key is empty)"
-  type        = string
-  default     = ""
-}
-
-variable "recipe_generation_service_lambda_name" {
-  description = "Recipe Generation Service Lambda function name (required if recipe_generation_service_state_key is empty)"
-  type        = string
-  default     = ""
-}
-
