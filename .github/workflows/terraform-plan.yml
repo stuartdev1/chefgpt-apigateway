@@ -6,6 +6,13 @@ on:
       - "**.tf"
       - "**.tfvars"
       - ".github/workflows/terraform-plan.yml"
+  push:
+    branches-ignore:
+      - main
+    paths:
+      - "**.tf"
+      - "**.tfvars"
+      - ".github/workflows/terraform-plan.yml"
 
 permissions:
   id-token: write
