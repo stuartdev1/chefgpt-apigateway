@@ -125,8 +125,6 @@ locals {
   cognito_user_pool_client_id = var.user_service_state_key != "" ? data.terraform_remote_state.user_service[0].outputs.cognito_user_pool_client_id : ""
   # Extract region from user pool ID (format: us-east-1_XXXXXXXXX) or use var.aws_region
   cognito_region = local.cognito_user_pool_id != "" && length(split("_", local.cognito_user_pool_id)) > 0 ? split("_", local.cognito_user_pool_id)[0] : var.aws_region
-  # Safe reference to authorizer ID (only when authorizer exists)
-  authorizer_id = local.cognito_user_pool_id != "" ? aws_apigatewayv2_authorizer.cognito_authorizer[0].id : null
 }
 
 # Cognito Authorizer for API Gateway

@@ -8,8 +8,8 @@ resource "aws_apigatewayv2_route" "recipes_post" {
   api_id             = aws_apigatewayv2_api.api_gateway.id
   route_key          = "POST /api/recipes"
   target             = "integrations/${aws_apigatewayv2_integration.recipe_service[0].id}"
-  authorization_type = local.cognito_user_pool_id != "" ? "JWT" : "NONE"
-  authorizer_id      = local.authorizer_id
+  authorization_type = "JWT"
+  authorizer_id      = aws_apigatewayv2_authorizer.cognito_authorizer[0].id
 }
 
 resource "aws_apigatewayv2_route" "recipes_get" {
@@ -18,8 +18,8 @@ resource "aws_apigatewayv2_route" "recipes_get" {
   api_id             = aws_apigatewayv2_api.api_gateway.id
   route_key          = "GET /api/recipes"
   target             = "integrations/${aws_apigatewayv2_integration.recipe_service[0].id}"
-  authorization_type = local.cognito_user_pool_id != "" ? "JWT" : "NONE"
-  authorizer_id      = local.authorizer_id
+  authorization_type = "JWT"
+  authorizer_id      = aws_apigatewayv2_authorizer.cognito_authorizer[0].id
 }
 
 resource "aws_apigatewayv2_route" "recipes_get_by_id" {
@@ -28,8 +28,8 @@ resource "aws_apigatewayv2_route" "recipes_get_by_id" {
   api_id             = aws_apigatewayv2_api.api_gateway.id
   route_key          = "GET /api/recipes/{recipeId}"
   target             = "integrations/${aws_apigatewayv2_integration.recipe_service[0].id}"
-  authorization_type = local.cognito_user_pool_id != "" ? "JWT" : "NONE"
-  authorizer_id      = local.authorizer_id
+  authorization_type = "JWT"
+  authorizer_id      = aws_apigatewayv2_authorizer.cognito_authorizer[0].id
 }
 
 resource "aws_apigatewayv2_route" "recipes_put" {
@@ -38,8 +38,8 @@ resource "aws_apigatewayv2_route" "recipes_put" {
   api_id             = aws_apigatewayv2_api.api_gateway.id
   route_key          = "PUT /api/recipes/{recipeId}"
   target             = "integrations/${aws_apigatewayv2_integration.recipe_service[0].id}"
-  authorization_type = local.cognito_user_pool_id != "" ? "JWT" : "NONE"
-  authorizer_id      = local.authorizer_id
+  authorization_type = "JWT"
+  authorizer_id      = aws_apigatewayv2_authorizer.cognito_authorizer[0].id
 }
 
 resource "aws_apigatewayv2_route" "recipes_delete" {
@@ -48,8 +48,8 @@ resource "aws_apigatewayv2_route" "recipes_delete" {
   api_id             = aws_apigatewayv2_api.api_gateway.id
   route_key          = "DELETE /api/recipes/{recipeId}"
   target             = "integrations/${aws_apigatewayv2_integration.recipe_service[0].id}"
-  authorization_type = local.cognito_user_pool_id != "" ? "JWT" : "NONE"
-  authorizer_id      = local.authorizer_id
+  authorization_type = "JWT"
+  authorizer_id      = aws_apigatewayv2_authorizer.cognito_authorizer[0].id
 }
 
 resource "aws_apigatewayv2_route" "recipes_names_get" {
@@ -58,8 +58,8 @@ resource "aws_apigatewayv2_route" "recipes_names_get" {
   api_id             = aws_apigatewayv2_api.api_gateway.id
   route_key          = "GET /api/recipes/names"
   target             = "integrations/${aws_apigatewayv2_integration.recipe_service[0].id}"
-  authorization_type = local.cognito_user_pool_id != "" ? "JWT" : "NONE"
-  authorizer_id      = local.authorizer_id
+  authorization_type = "JWT"
+  authorizer_id      = aws_apigatewayv2_authorizer.cognito_authorizer[0].id
 }
 
 resource "aws_apigatewayv2_route" "recipes_search_get" {
@@ -68,8 +68,8 @@ resource "aws_apigatewayv2_route" "recipes_search_get" {
   api_id             = aws_apigatewayv2_api.api_gateway.id
   route_key          = "GET /api/recipes/search"
   target             = "integrations/${aws_apigatewayv2_integration.recipe_service[0].id}"
-  authorization_type = local.cognito_user_pool_id != "" ? "JWT" : "NONE"
-  authorizer_id      = local.authorizer_id
+  authorization_type = "JWT"
+  authorizer_id      = aws_apigatewayv2_authorizer.cognito_authorizer[0].id
 }
 
 # Recipe Generation Service Routes
@@ -79,7 +79,7 @@ resource "aws_apigatewayv2_route" "generate_recipes_post" {
   api_id             = aws_apigatewayv2_api.api_gateway.id
   route_key          = "POST /api/generate-recipes"
   target             = "integrations/${aws_apigatewayv2_integration.recipe_generation_service[0].id}"
-  authorization_type = local.cognito_user_pool_id != "" ? "JWT" : "NONE"
-  authorizer_id      = local.authorizer_id
+  authorization_type = "JWT"
+  authorizer_id      = aws_apigatewayv2_authorizer.cognito_authorizer[0].id
 }
 
