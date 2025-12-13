@@ -9,9 +9,11 @@
 crash.log
 crash.*.log
 
-# Exclude all .tfvars files, which are likely to contain sensitive data
-*.tfvars
+# Exclude .tfvars files that may contain sensitive data
+# Note: terraform.tfvars is committed as it contains non-sensitive configuration
+*.tfvars.local
 *.tfvars.json
+*.auto.tfvars
 
 # Ignore override files as they are usually used to override resources locally
 override.tf
