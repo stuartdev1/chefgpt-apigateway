@@ -58,3 +58,15 @@ variable "recipe_generation_service_state_key" {
   default     = ""
 }
 
+variable "user_service_state_key" {
+  description = "Terraform state key for user service (e.g., user-service/terraform.tfstate). Used to get Cognito user pool ID for authorizer. Leave empty if using cognito_user_pool_id directly."
+  type        = string
+  default     = ""
+}
+
+variable "cognito_user_pool_id" {
+  description = "Cognito User Pool ID for API Gateway authorizer. If not provided and user_service_state_key is set, will be retrieved from remote state."
+  type        = string
+  default     = ""
+}
+
