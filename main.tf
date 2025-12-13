@@ -31,12 +31,17 @@ data "terraform_remote_state" "recipe_service" {
   }
 }
 
-# Locals to get recipe service Lambda details from remote state or variables
-locals {
-  recipe_service_lambda_invoke_arn = var.recipe_service_state_key != "" ? data.terraform_remote_state.recipe_service[0].outputs.lambda_function_invoke_arn : var.recipe_service_lambda_invoke_arn
-  recipe_service_lambda_name       = var.recipe_service_state_key != "" ? data.terraform_remote_state.recipe_service[0].outputs.lambda_function_name : var.recipe_service_lambda_name
-}
+# Remote State - Recipe Generation Service Lambda (optional)
+data "terraform_remote_state" "recipe_generation_service" {
+  count   = var.recipe_generation_service_state_key != "" ? 1 : 0
+  backend = "s3"
 
+  config = {
+    bucket = "chefgpt-terraform-state-766542705798"
+    key    = var.recipe_generation_service_state_key
+    region = "us-east-1"
+  }
+}
 
 # HTTP API Gateway
 resource "aws_apigatewayv2_api" "api_gateway" {
@@ -60,38 +65,50 @@ resource "aws_apigatewayv2_api" "api_gateway" {
 
 # API Gateway Integration with Recipe Service Lambda
 resource "aws_apigatewayv2_integration" "recipe_service" {
-  count = local.recipe_service_lambda_invoke_arn != "" ? 1 : 0
+  count = var.recipe_service_state_key != "" ? 1 : 0
 
   api_id           = aws_apigatewayv2_api.api_gateway.id
   integration_type = "AWS_PROXY"
 
-  integration_uri    = local.recipe_service_lambda_invoke_arn
+  integration_uri    = data.terraform_remote_state.recipe_service[0].outputs.lambda_function_invoke_arn
   integration_method = "POST"
 }
 
-# Lambda Permission for API Gateway to invoke Recipe Service
+# Lambda Permissions for API Gateway to invoke Lambdas
 resource "aws_lambda_permission" "recipe_service_api_gateway" {
-  count = local.recipe_service_lambda_name != "" ? 1 : 0
+  count = var.recipe_service_state_key != "" ? 1 : 0
 
-  statement_id  = "AllowExecutionFromAPIGateway"
+  statement_id  = "AllowExecutionFromAPIGateway-RecipeService"
   action        = "lambda:InvokeFunction"
-  function_name = local.recipe_service_lambda_name
+  function_name = data.terraform_remote_state.recipe_service[0].outputs.lambda_function_name
   principal     = "apigateway.amazonaws.com"
   source_arn    = "${aws_apigatewayv2_api.api_gateway.execution_arn}/*/*"
 }
 
-# Recipes Route - POST /api/recipes
-resource "aws_apigatewayv2_route" "recipes_post" {
-  count = local.recipe_service_lambda_invoke_arn != "" ? 1 : 0
+# API Gateway Integration with Recipe Generation Service Lambda
+resource "aws_apigatewayv2_integration" "recipe_generation_service" {
+  count = var.recipe_generation_service_state_key != "" ? 1 : 0
 
-  api_id    = aws_apigatewayv2_api.api_gateway.id
-  route_key = "POST /api/recipes"
-  target    = "integrations/${aws_apigatewayv2_integration.recipe_service[0].id}"
+  api_id           = aws_apigatewayv2_api.api_gateway.id
+  integration_type = "AWS_PROXY"
+
+  integration_uri    = data.terraform_remote_state.recipe_generation_service[0].outputs.lambda_function_invoke_arn
+  integration_method = "POST"
 }
 
-# Default Route - Removed for now
-# Unmatched routes will return 404 automatically
-# Can add back later with a default handler Lambda if needed
+# Lambda Permission for API Gateway to invoke Recipe Generation Service
+resource "aws_lambda_permission" "recipe_generation_service_api_gateway" {
+  count = var.recipe_generation_service_state_key != "" ? 1 : 0
+
+  statement_id  = "AllowExecutionFromAPIGateway-RecipeGeneration"
+  action        = "lambda:InvokeFunction"
+  function_name = data.terraform_remote_state.recipe_generation_service[0].outputs.lambda_function_name
+  principal     = "apigateway.amazonaws.com"
+  source_arn    = "${aws_apigatewayv2_api.api_gateway.execution_arn}/*/*"
+}
+
+# Routes are now defined in routes.tf based on openapi.yaml
+# See routes.tf for route definitions
 
 # API Gateway Stage
 resource "aws_apigatewayv2_stage" "default" {
@@ -112,6 +129,11 @@ resource "aws_apigatewayv2_stage" "default" {
       responseLength = "$context.responseLength"
     })
   }
+
+  # Ensure log group exists before stage is created
+  depends_on = [
+    aws_cloudwatch_log_group.api_gateway_logs
+  ]
 
   tags = {
     Name        = "${var.project_name}-api-stage"

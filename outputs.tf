@@ -10,11 +10,21 @@ output "api_gateway_id" {
 
 output "recipe_service_lambda_name" {
   description = "Recipe Service Lambda function name"
-  value       = local.recipe_service_lambda_name != "" ? local.recipe_service_lambda_name : null
+  value       = var.recipe_service_state_key != "" ? data.terraform_remote_state.recipe_service[0].outputs.lambda_function_name : null
 }
 
 output "recipe_service_lambda_invoke_arn" {
   description = "Recipe Service Lambda function invoke ARN"
-  value       = local.recipe_service_lambda_invoke_arn != "" ? local.recipe_service_lambda_invoke_arn : null
+  value       = var.recipe_service_state_key != "" ? data.terraform_remote_state.recipe_service[0].outputs.lambda_function_invoke_arn : null
+}
+
+output "recipe_generation_service_lambda_name" {
+  description = "Recipe Generation Service Lambda function name"
+  value       = var.recipe_generation_service_state_key != "" ? data.terraform_remote_state.recipe_generation_service[0].outputs.lambda_function_name : null
+}
+
+output "recipe_generation_service_lambda_invoke_arn" {
+  description = "Recipe Generation Service Lambda function invoke ARN"
+  value       = var.recipe_generation_service_state_key != "" ? data.terraform_remote_state.recipe_generation_service[0].outputs.lambda_function_invoke_arn : null
 }
 

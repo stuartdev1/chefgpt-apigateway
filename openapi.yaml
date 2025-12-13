@@ -1,0 +1,342 @@
+openapi: 3.0.1
+info:
+  title: chefGPT API
+  description: API Gateway for chefGPT service Lambdas
+  version: 1.0.0
+servers:
+  - url: https://{apiId}.execute-api.{region}.amazonaws.com
+    variables:
+      apiId:
+        default: placeholder
+      region:
+        default: us-east-1
+paths:
+  /api/recipes:
+    post:
+      summary: Create a new recipe
+      description: Creates a new recipe in the database
+      operationId: createRecipe
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - userId
+              properties:
+                userId:
+                  type: string
+                  description: User ID
+                recipeName:
+                  type: string
+                  description: Name of the recipe
+                ingredients:
+                  type: array
+                  items:
+                    type: string
+                  description: List of ingredients
+                instructions:
+                  type: array
+                  items:
+                    type: string
+                  description: Cooking instructions
+                servings:
+                  type: integer
+                  description: Number of servings
+                prepTime:
+                  type: integer
+                  description: Preparation time in minutes
+                cookTime:
+                  type: integer
+                  description: Cooking time in minutes
+      responses:
+        "201":
+          description: Recipe created successfully
+          content:
+            application/json:
+              schema:
+                type: object
+        "400":
+          description: Bad request
+        "500":
+          description: Internal server error
+    get:
+      summary: Get all recipes for a user
+      description: Retrieves all recipes for the specified user
+      operationId: getUserRecipes
+      parameters:
+        - name: userId
+          in: query
+          required: true
+          schema:
+            type: string
+          description: User ID
+      responses:
+        "200":
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  recipes:
+                    type: array
+                    items:
+                      type: object
+                  count:
+                    type: integer
+        "400":
+          description: Bad request
+        "500":
+          description: Internal server error
+  /api/recipes/{recipeId}:
+    get:
+      summary: Get a specific recipe
+      description: Retrieves a specific recipe by ID
+      operationId: getRecipe
+      parameters:
+        - name: recipeId
+          in: path
+          required: true
+          schema:
+            type: string
+          description: Recipe ID
+        - name: userId
+          in: query
+          required: true
+          schema:
+            type: string
+          description: User ID
+      responses:
+        "200":
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+        "400":
+          description: Bad request
+        "404":
+          description: Recipe not found
+        "500":
+          description: Internal server error
+    put:
+      summary: Update a recipe
+      description: Updates an existing recipe
+      operationId: updateRecipe
+      parameters:
+        - name: recipeId
+          in: path
+          required: true
+          schema:
+            type: string
+          description: Recipe ID
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - userId
+              properties:
+                userId:
+                  type: string
+                  description: User ID
+                recipeName:
+                  type: string
+                ingredients:
+                  type: array
+                  items:
+                    type: string
+                instructions:
+                  type: array
+                  items:
+                    type: string
+      responses:
+        "200":
+          description: Recipe updated successfully
+          content:
+            application/json:
+              schema:
+                type: object
+        "400":
+          description: Bad request
+        "404":
+          description: Recipe not found
+        "500":
+          description: Internal server error
+    delete:
+      summary: Delete a recipe
+      description: Deletes a recipe by ID
+      operationId: deleteRecipe
+      parameters:
+        - name: recipeId
+          in: path
+          required: true
+          schema:
+            type: string
+          description: Recipe ID
+        - name: userId
+          in: query
+          required: true
+          schema:
+            type: string
+          description: User ID
+      responses:
+        "200":
+          description: Recipe deleted successfully
+          content:
+            application/json:
+              schema:
+                type: object
+        "400":
+          description: Bad request
+        "404":
+          description: Recipe not found
+        "500":
+          description: Internal server error
+  /api/recipes/names:
+    get:
+      summary: Get recipe names for a user
+      description: Returns a lightweight list of recipe IDs and names for a user
+      operationId: getRecipeNames
+      parameters:
+        - name: userId
+          in: query
+          required: true
+          schema:
+            type: string
+          description: User ID
+      responses:
+        "200":
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  recipeNames:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        recipeId:
+                          type: string
+                        recipeName:
+                          type: string
+                  count:
+                    type: integer
+        "400":
+          description: Bad request
+        "500":
+          description: Internal server error
+  /api/recipes/search:
+    get:
+      summary: Search recipes by name
+      description: Searches for recipes by name
+      operationId: searchRecipes
+      parameters:
+        - name: name
+          in: query
+          required: true
+          schema:
+            type: string
+          description: Recipe name to search for
+      responses:
+        "200":
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  recipes:
+                    type: array
+                    items:
+                      type: object
+                  count:
+                    type: integer
+                  searchTerm:
+                    type: string
+        "400":
+          description: Bad request
+        "500":
+          description: Internal server error
+  /api/generate-recipes:
+    post:
+      summary: Generate recipes using OpenAI
+      description: Generates recipes using OpenAI API and saves them via recipe service
+      operationId: postGenerateRecipes
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - userId
+                - description
+              properties:
+                userId:
+                  type: string
+                  description: User ID
+                description:
+                  type: string
+                  description: Description of the recipe request (e.g., "A healthy vegetarian dinner")
+                dietaryPreferences:
+                  type: array
+                  items:
+                    type: string
+                  description: Dietary preferences (e.g., vegetarian, vegan, gluten-free)
+                allergens:
+                  type: array
+                  items:
+                    type: string
+                  description: Allergens to avoid (e.g., nuts, dairy)
+                availableIngredients:
+                  type: array
+                  items:
+                    type: string
+                  description: Available ingredients to use
+      responses:
+        "200":
+          description: Recipes generated and saved successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  recipes:
+                    type: array
+                    items:
+                      type: object
+                  count:
+                    type: integer
+                  message:
+                    type: string
+        "400":
+          description: Bad request (validation error)
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                  errorCode:
+                    type: string
+        "500":
+          description: Internal server error (OpenAI error or save error)
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                  errorCode:
+                    type: string
+components:
+  securitySchemes: {}
