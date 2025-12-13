@@ -167,7 +167,7 @@ You need to create an IAM role in AWS that GitHub Actions can assume using OIDC 
 **Option A: Use the helper script from chefgpt-aws-config**
 
 ```bash
-cd /Users/stuartgeller/Development/chefgpt-aws-config/scripts
+cd /Users/stuartgeller/Development/chefgpt/aws-config/scripts
 ./setup-github-actions-iam.sh <AWS_ACCOUNT_ID> <GITHUB_ORG> <REPO_NAME>
 # Example: ./setup-github-actions-iam.sh 766542705798 myorg chefgpt-apigateway
 ```
