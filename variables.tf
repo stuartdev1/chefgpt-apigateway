@@ -47,8 +47,20 @@ variable "api_gateway_stage_name" {
 }
 
 variable "recipe_service_state_key" {
-  description = "Terraform state key for recipe service (e.g., recipe-service/terraform.tfstate)"
+  description = "Terraform state key for recipe service (e.g., recipe-service/terraform.tfstate). Leave empty to use direct Lambda ARN variables instead."
   type        = string
-  default     = "recipe-service/terraform.tfstate"
+  default     = ""
+}
+
+variable "recipe_service_lambda_invoke_arn" {
+  description = "Recipe Service Lambda invoke ARN (required if recipe_service_state_key is empty)"
+  type        = string
+  default     = ""
+}
+
+variable "recipe_service_lambda_name" {
+  description = "Recipe Service Lambda function name (required if recipe_service_state_key is empty)"
+  type        = string
+  default     = ""
 }
 
