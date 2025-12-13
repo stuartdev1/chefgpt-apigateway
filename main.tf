@@ -121,7 +121,7 @@ resource "aws_lambda_permission" "recipe_generation_service_api_gateway" {
 
 # Get Cognito User Pool ID and Client ID from remote state or variable
 locals {
-  cognito_user_pool_id     = var.cognito_user_pool_id != "" ? var.cognito_user_pool_id : (var.user_service_state_key != "" ? data.terraform_remote_state.user_service[0].outputs.cognito_user_pool_id : "")
+  cognito_user_pool_id        = var.cognito_user_pool_id != "" ? var.cognito_user_pool_id : (var.user_service_state_key != "" ? data.terraform_remote_state.user_service[0].outputs.cognito_user_pool_id : "")
   cognito_user_pool_client_id = var.user_service_state_key != "" ? data.terraform_remote_state.user_service[0].outputs.cognito_user_pool_client_id : ""
   # Extract region from user pool ID (format: us-east-1_XXXXXXXXX) or use var.aws_region
   cognito_region = local.cognito_user_pool_id != "" && length(split("_", local.cognito_user_pool_id)) > 0 ? split("_", local.cognito_user_pool_id)[0] : var.aws_region
