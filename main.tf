@@ -112,9 +112,10 @@ resource "aws_lambda_permission" "recipe_generation_service_api_gateway" {
 
 # API Gateway Stage
 resource "aws_apigatewayv2_stage" "default" {
-  api_id      = aws_apigatewayv2_api.api_gateway.id
-  name        = var.api_gateway_stage_name
-  auto_deploy = true
+  api_id = aws_apigatewayv2_api.api_gateway.id
+  name   = var.api_gateway_stage_name
+  # Only auto-deploy if at least one service has routes configured
+  auto_deploy = var.recipe_service_state_key != "" || var.recipe_generation_service_state_key != ""
 
   access_log_settings {
     destination_arn = aws_cloudwatch_log_group.api_gateway_logs.arn
