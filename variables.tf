@@ -46,3 +46,9 @@ variable "api_gateway_stage_name" {
   default     = "$default"
 }
 
+variable "recipe_service_state_key" {
+  description = "Terraform state key for recipe service (e.g., recipe-service/terraform.tfstate)"
+  type        = string
+  default     = "recipe-service/terraform.tfstate"
+}
+

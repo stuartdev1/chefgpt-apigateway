@@ -8,18 +8,18 @@ output "api_gateway_id" {
   value       = aws_apigatewayv2_api.api_gateway.id
 }
 
-output "lambda_function_arn" {
-  description = "Lambda function ARN"
-  value       = aws_lambda_function.bff.arn
+output "recipe_service_lambda_arn" {
+  description = "Recipe Service Lambda function ARN"
+  value       = data.terraform_remote_state.recipe_service.outputs.lambda_function_arn
 }
 
-output "lambda_function_name" {
-  description = "Lambda function name"
-  value       = aws_lambda_function.bff.function_name
+output "recipe_service_lambda_name" {
+  description = "Recipe Service Lambda function name"
+  value       = data.terraform_remote_state.recipe_service.outputs.lambda_function_name
 }
 
-output "lambda_function_invoke_arn" {
-  description = "Lambda function invoke ARN"
-  value       = aws_lambda_function.bff.invoke_arn
+output "recipe_service_lambda_invoke_arn" {
+  description = "Recipe Service Lambda function invoke ARN"
+  value       = data.terraform_remote_state.recipe_service.outputs.lambda_function_invoke_arn
 }
 

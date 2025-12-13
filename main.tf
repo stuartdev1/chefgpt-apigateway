@@ -19,91 +19,23 @@ provider "aws" {
   region = var.aws_region
 }
 
-# CloudWatch Log Group for Lambda
-resource "aws_cloudwatch_log_group" "lambda_logs" {
-  name              = "/aws/lambda/${var.lambda_function_name}"
-  retention_in_days = 14
+# Remote State - Recipe Service Lambda
+data "terraform_remote_state" "recipe_service" {
+  backend = "s3"
 
-  tags = {
-    Name        = "${var.project_name}-lambda-logs"
-    Project     = var.project_name
-    Environment = "dev"
+  config = {
+    bucket = "chefgpt-terraform-state-766542705798"
+    key    = var.recipe_service_state_key
+    region = "us-east-1"
   }
 }
 
-# IAM Role for Lambda Execution
-resource "aws_iam_role" "lambda_execution" {
-  name = "${var.lambda_function_name}-execution-role"
-
-  assume_role_policy = jsonencode({
-    Version = "2012-10-17"
-    Statement = [
-      {
-        Action = "sts:AssumeRole"
-        Effect = "Allow"
-        Principal = {
-          Service = "lambda.amazonaws.com"
-        }
-      }
-    ]
-  })
-
-  tags = {
-    Name        = "${var.project_name}-lambda-execution-role"
-    Project     = var.project_name
-    Environment = "dev"
-  }
-}
-
-# IAM Policy for Lambda Execution
-resource "aws_iam_role_policy_attachment" "lambda_basic_execution" {
-  role       = aws_iam_role.lambda_execution.name
-  policy_arn = "arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole"
-}
-
-# Lambda Function
-resource "aws_lambda_function" "bff" {
-  filename         = "${path.module}/lambda_function.zip"
-  function_name    = var.lambda_function_name
-  role            = aws_iam_role.lambda_execution.arn
-  handler         = var.lambda_handler
-  runtime         = var.lambda_runtime
-  timeout         = var.lambda_timeout
-  memory_size     = var.lambda_memory_size
-  source_code_hash = fileexists("${path.module}/lambda_function.zip") ? filebase64sha256("${path.module}/lambda_function.zip") : null
-
-  environment {
-    variables = {
-      ENVIRONMENT = "dev"
-    }
-  }
-
-  depends_on = [
-    aws_cloudwatch_log_group.lambda_logs,
-    aws_iam_role_policy_attachment.lambda_basic_execution
-  ]
-
-  tags = {
-    Name        = var.lambda_function_name
-    Project     = var.project_name
-    Environment = "dev"
-  }
-}
-
-# Lambda Permission for API Gateway
-resource "aws_lambda_permission" "api_gateway" {
-  statement_id  = "AllowExecutionFromAPIGateway"
-  action        = "lambda:InvokeFunction"
-  function_name = aws_lambda_function.bff.function_name
-  principal     = "apigateway.amazonaws.com"
-  source_arn    = "${aws_apigatewayv2_api.api_gateway.execution_arn}/*/*"
-}
 
 # HTTP API Gateway
 resource "aws_apigatewayv2_api" "api_gateway" {
   name          = "${var.project_name}-api"
   protocol_type = "HTTP"
-  description   = "API Gateway for ${var.project_name} BFF Lambda"
+  description   = "API Gateway for ${var.project_name} service Lambdas"
 
   cors_configuration {
     allow_origins = ["*"]
@@ -119,21 +51,34 @@ resource "aws_apigatewayv2_api" "api_gateway" {
   }
 }
 
-# API Gateway Integration with Lambda
-resource "aws_apigatewayv2_integration" "lambda_integration" {
+# API Gateway Integration with Recipe Service Lambda
+resource "aws_apigatewayv2_integration" "recipe_service" {
   api_id           = aws_apigatewayv2_api.api_gateway.id
   integration_type = "AWS_PROXY"
 
-  integration_uri    = aws_lambda_function.bff.invoke_arn
+  integration_uri    = data.terraform_remote_state.recipe_service.outputs.lambda_function_invoke_arn
   integration_method = "POST"
 }
 
-# Default Route - Proxy all requests to Lambda
-resource "aws_apigatewayv2_route" "default" {
-  api_id    = aws_apigatewayv2_api.api_gateway.id
-  route_key = "$default"
-  target    = "integrations/${aws_apigatewayv2_integration.lambda_integration.id}"
+# Lambda Permission for API Gateway to invoke Recipe Service
+resource "aws_lambda_permission" "recipe_service_api_gateway" {
+  statement_id  = "AllowExecutionFromAPIGateway"
+  action        = "lambda:InvokeFunction"
+  function_name = data.terraform_remote_state.recipe_service.outputs.lambda_function_name
+  principal     = "apigateway.amazonaws.com"
+  source_arn    = "${aws_apigatewayv2_api.api_gateway.execution_arn}/*/*"
 }
+
+# Recipes Route - POST /api/recipes
+resource "aws_apigatewayv2_route" "recipes_post" {
+  api_id    = aws_apigatewayv2_api.api_gateway.id
+  route_key = "POST /api/recipes"
+  target    = "integrations/${aws_apigatewayv2_integration.recipe_service.id}"
+}
+
+# Default Route - Removed for now
+# Unmatched routes will return 404 automatically
+# Can add back later with a default handler Lambda if needed
 
 # API Gateway Stage
 resource "aws_apigatewayv2_stage" "default" {
