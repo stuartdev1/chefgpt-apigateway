@@ -1,0 +1,47 @@
+# chefGPT Project Context
+
+## Project Overview
+
+chefGPT is an application that helps users create recipes based on what they have in their refrigerator. The app workflow is:
+
+1. **Image Upload**: Users take a photo of their refrigerator
+2. **Inventory Creation**: The app analyzes the image and creates an inventory of available food items
+3. **Recipe Generation**: Uses user input + current inventory + ChatGPT API to generate personalized recipes
+4. **Grocery List**: Creates a grocery list from the recipe (items not in inventory)
+5. **Inventory Management**: When a user proceeds with cooking a meal, the app subtracts the used items from their inventory
+
+## Architecture
+
+The application uses a microservices architecture with:
+
+- **API Gateway** (this repo): HTTP API Gateway exposing a BFF (Backend for Frontend) Lambda function
+- **BFF Lambda**: Backend for Frontend Lambda that handles API requests
+- **AWS Infrastructure**: Managed via Terraform in `chefgpt-aws-config` repository
+
+## Repository Structure
+
+This repository (`chefgpt-apigateway`) contains:
+
+- Terraform configuration for API Gateway and Lambda infrastructure
+- GitHub Actions workflows for CI/CD
+- Infrastructure as Code for the API Gateway layer
+
+## Related Repositories
+
+- `chefgpt-aws-config`: Core AWS infrastructure (VPC, networking, security groups, etc.)
+- AWS account configuration reference: `/Users/stuartgeller/Development/chefgpt-aws-config`
+
+## AWS Configuration
+
+- **Region**: us-east-1
+- **Project Name**: chefGPT
+- **S3 Backend**: chefgpt-terraform-state-766542705798
+- **Environment**: dev (currently)
+
+## Coding Standards
+
+- Use Terraform best practices
+- Follow AWS naming conventions
+- Tag all resources with Project and Environment
+- Use remote state (S3 backend)
+- Implement proper IAM roles with least privilege
