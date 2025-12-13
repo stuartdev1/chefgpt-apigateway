@@ -125,7 +125,7 @@ locals {
   cognito_user_pool_client_id = var.user_service_state_key != "" ? data.terraform_remote_state.user_service[0].outputs.cognito_user_pool_client_id : ""
   # Extract region from user pool ID (format: us-east-1_XXXXXXXXX) or use var.aws_region
   cognito_region = local.cognito_user_pool_id != "" && length(split("_", local.cognito_user_pool_id)) > 0 ? split("_", local.cognito_user_pool_id)[0] : var.aws_region
-  
+
   # Authorization configuration for routes
   # Use JWT authorization when Cognito user pool is available, otherwise NONE
   route_authorization_type = local.cognito_user_pool_id != "" ? "JWT" : "NONE"
